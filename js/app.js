@@ -898,7 +898,14 @@ document.addEventListener('DOMContentLoaded', function() {
         return auth.createUserWithEmailAndPassword(email, password);
       })
       .then(function(cred) {
-        return cred.user.sendEmailVerification({ url: window.location.origin + window.location.pathname }).then(function() { return cred.user; });
+        // Пауза на 1 секунду, чтобы Firebase Auth успел синхронизироваться с базой
+        return new Promise(function(resolve) {
+          setTimeout(function() { resolve(cred.user); }, 1000);
+        });
+      })
+      .then(function(user) {
+        return user.sendEmailVerification({ url: window.location.origin + window.location.pathname })
+          .then(function() { return user; });
       })
       .then(function(user) {
         return db.collection('users').doc(user.uid).set({
